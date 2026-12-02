@@ -10,7 +10,7 @@
       --bg: #f4f6f2;
       --card: #ffffff;
       --text: #1d3027;
-      --muted: #68786e;
+      --muted: #596a60;
       --green: #28634e;
       --green-dark: #1d4d3b;
       --soft: #e8f1e9;
@@ -42,9 +42,31 @@
       cursor: pointer;
     }
 
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+    textarea:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
     .container {
       width: min(1050px, 92%);
       margin: auto;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      right: 12px;
+      z-index: 10;
+      padding: 10px 14px;
+      background: white;
+      color: var(--green-dark);
+      border: 2px solid var(--green);
+      border-radius: 10px;
+    }
+
+    .skip-link:focus {
+      top: 12px;
     }
 
     .app-view[hidden] {
@@ -300,6 +322,40 @@
       font-size: 25px;
     }
 
+    .site-info {
+      margin: 18px 0;
+      padding: 14px 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    .site-info summary {
+      color: var(--green-dark);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .site-info label {
+      margin-top: 12px;
+    }
+
+    .site-info textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .site-info textarea[readonly] {
+      min-height: 110px;
+    }
+
     .menu-card {
       min-height: 100px;
       white-space: normal;
@@ -401,13 +457,14 @@
 </head>
 
 <body>
+  <a class="skip-link" href="#mainContent">تجاوز إلى المحتوى</a>
   <div class="container">
     <header>
       <div class="brand"><span>✦</span> مُتقِن</div>
       <div>رفيق مراجعة القرآن الكريم</div>
     </header>
 
-    <main>
+    <main id="mainContent">
       <section class="app-view" id="homeView">
         <section class="hero">
           <small>اقرأ، راجع، وسمّع</small>
@@ -424,6 +481,10 @@
             <button class="btn btn-light menu-card" id="openCompletedButton">المحفوظات</button>
           </div>
           <button class="btn btn-light" id="homeResumeButton" hidden disabled>تابع من آخر موضع</button>
+          <p class="status" id="homeLoadStatus" role="status" aria-live="polite">
+            جاري تحميل نص المصحف...
+          </p>
+          <button class="btn btn-light" id="homeRetryLoadButton" hidden>أعد محاولة التحميل</button>
         </section>
       </section>
 
@@ -444,7 +505,7 @@
                 <select id="surahSelect" disabled>
                   <option>جاري تحميل السور...</option>
                 </select>
-                <input id="ayahInput" type="number" min="1" placeholder="رقم الآية">
+                <input id="ayahInput" type="number" min="1" aria-label="رقم الآية" placeholder="رقم الآية">
                 <button class="btn" id="findAyahButton" disabled>ابحث</button>
               </div>
             </div>
@@ -468,8 +529,8 @@
             <div class="search-box">
               <label for="rangeFromInput">من الآية إلى الآية في السورة المختارة</label>
               <div class="row">
-                <input id="rangeFromInput" type="number" min="1" placeholder="من الآية">
-                <input id="rangeToInput" type="number" min="1" placeholder="إلى الآية">
+                <input id="rangeFromInput" type="number" min="1" aria-label="من الآية" placeholder="من الآية">
+                <input id="rangeToInput" type="number" min="1" aria-label="إلى الآية" placeholder="إلى الآية">
                 <button class="btn" id="findRangeButton" disabled>اعرض المقطع</button>
               </div>
             </div>
@@ -483,7 +544,8 @@
             </div>
           </div>
 
-          <div class="status" id="statusMessage">جاري تحميل آيات القرآن الكريم من المصدر...</div>
+          <div class="status" id="statusMessage" role="status" aria-live="polite">جاري تحميل آيات القرآن الكريم من المصدر...</div>
+          <button class="btn btn-light" id="retryLoadButton" hidden>أعد محاولة التحميل</button>
         </section>
 
         <section class="panel">
@@ -501,6 +563,10 @@
             <button class="btn btn-light" id="nextButton" disabled>التالية →</button>
             <button class="btn" id="micButton" disabled>🎙️ ابدأ التسميع</button>
           </div>
+
+          <p class="status" id="micPermissionHelp">
+            عند بدء التسميع سيطلب المتصفح إذن الميكروفون لتحويل التلاوة إلى نص ومقارنتها بالآيات المختارة.
+          </p>
 
           <div class="recitation-box" id="recitationFeedback">
             <strong>نتيجة المقارنة المبدئية</strong>
@@ -566,6 +632,26 @@
       </section>
     </main>
 
+    <details class="site-info">
+      <summary>المصدر والخصوصية والإبلاغ عن خطأ</summary>
+      <p>
+        نص الآيات من
+        <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>.
+        لا يوفر الموقع تسجيلات صوتية للقرّاء؛ التعرّف على تلاوتك يتم عبر خدمة المتصفح وقد يتطلب إنترنت
+        ويخضع لسياسة الخصوصية الخاصة به. الموقع لا يحفظ ملفًا صوتيًا.
+      </p>
+      <p>
+        المفضلة والمحفوظات وموضع التوقف تُحفظ في هذا المتصفح، وتبقى بعد إغلاق الموقع ما لم تُمسح بياناته؛
+        لا تتم مزامنتها مع أجهزة أخرى.
+      </p>
+      <label for="reportDescription">وصف الخطأ</label>
+      <textarea id="reportDescription" placeholder="اكتب ما حدث والخطوات التي أدت إلى الخطأ"></textarea>
+      <button class="btn btn-light" id="copyReportButton">جهّز بلاغًا وانسخه</button>
+      <p class="status" id="reportStatus" role="status" aria-live="polite"></p>
+      <label for="reportOutput" id="reportOutputLabel" hidden>نص البلاغ</label>
+      <textarea id="reportOutput" readonly hidden></textarea>
+    </details>
+
     <footer>
       نص الآيات يُحمّل من
       <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>
@@ -583,6 +669,8 @@
     let recognition = null;
     let isListening = false;
     let isReadingOnly = false;
+    let isQuranLoaded = false;
+    let isLoadingQuran = false;
     let recognizedTranscript = "";
     let lastSpeechResultIndex = 0;
     let speechErrorOccurred = false;
@@ -596,6 +684,7 @@
     const rangeToInput = document.getElementById("rangeToInput");
     const textSearch = document.getElementById("textSearch");
     const resultsList = document.getElementById("resultsList");
+    const homeLoadStatus = document.getElementById("homeLoadStatus");
     const saveScope = document.getElementById("saveScope");
     const favoritesList = document.getElementById("favoritesList");
     const completedList = document.getElementById("completedList");
@@ -623,6 +712,15 @@
     function setStatus(message, isError = false) {
       statusMessage.textContent = message;
       statusMessage.className = isError ? "status error" : "status";
+    }
+
+    function setQuranLoadStatus(message, isError = false, canRetry = false) {
+      statusMessage.textContent = message;
+      statusMessage.className = isError ? "status error" : "status";
+      homeLoadStatus.textContent = message;
+      homeLoadStatus.className = isError ? "status error" : "status";
+      document.getElementById("retryLoadButton").hidden = !canRetry;
+      document.getElementById("homeRetryLoadButton").hidden = !canRetry;
     }
 
     function stopListening() {
@@ -653,7 +751,8 @@
         readingOnly ? "اختر ما تريد قراءته" : "اختر ما تريد تسميعه";
       document.getElementById("switchToRecitationButton").hidden = !readingOnly;
       document.getElementById("micButton").hidden = readingOnly;
-      document.getElementById("hideButton").hidden = readingOnly;
+      document.getElementById("hideButton").hidden = false;
+      document.getElementById("micPermissionHelp").hidden = readingOnly;
       document.getElementById("recitationFeedback").hidden = readingOnly;
       document.getElementById("recitationWarning").hidden = readingOnly;
       document.getElementById("saveControls").hidden = readingOnly;
@@ -859,6 +958,11 @@
     }
 
     async function loadQuran() {
+      if (isLoadingQuran) return;
+
+      isLoadingQuran = true;
+      setQuranLoadStatus("جاري تحميل نص المصحف من AlQuran Cloud...");
+
       try {
         const response = await fetch(API_URL);
 
@@ -882,20 +986,28 @@
           }))
         );
 
+        if (!ayahs.length) {
+          throw new Error("لم يرجع المصدر أي آيات.");
+        }
+
         fillSurahMenu();
 
         buttonsToEnable.forEach(id => {
           document.getElementById(id).disabled = false;
         });
 
-        setStatus(`تم تحميل المصحف كاملًا: ${ayahs.length} آية في ${result.data.surahs.length} سورة.`);
+        isQuranLoaded = true;
+        setQuranLoadStatus(`تم تحميل المصحف كاملًا: ${ayahs.length} آية في ${result.data.surahs.length} سورة.`);
         showVerse(ayahs[0]);
         showResults([], "نتائج البحث");
       } catch (error) {
-        setStatus(
-          "ما قدرنا نحمل الآيات. تأكد من الإنترنت، وشغّل الصفحة عبر Live Server في VS Code.",
-          true
-        );
+        isQuranLoaded = false;
+        const message = !navigator.onLine
+          ? "لا يوجد اتصال بالإنترنت. اتصل بالشبكة ثم اضغط «أعد محاولة التحميل»."
+          : "تعذر تحميل نص المصحف من المصدر. تحقق من اتصالك ثم اضغط «أعد محاولة التحميل».";
+        setQuranLoadStatus(message, true, true);
+      } finally {
+        isLoadingQuran = false;
       }
     }
 
@@ -993,7 +1105,9 @@
       document.getElementById("surahModeButton").textContent =
         selectionType === "surah" ? "اعرض آية واحدة" : "اعرض السورة كاملة";
       document.getElementById("hideButton").textContent =
-        selectionType === "ayah" ? "أخفِ الآية للتسميع" : "أخفِ المقطع للتسميع";
+        isReadingOnly
+          ? selectionType === "ayah" ? "أخفِ الآية للمراجعة" : "أخفِ المقطع للمراجعة"
+          : selectionType === "ayah" ? "أخفِ الآية للتسميع" : "أخفِ المقطع للتسميع";
       const currentIndex = ayahs.findIndex(item => item.number === ayah.number);
       document.getElementById("previousButton").disabled =
         selectionType !== "ayah" || currentIndex <= 0;
@@ -1175,7 +1289,9 @@
           : "المقطع";
       event.currentTarget.textContent = verse.classList.contains("hidden-verse")
         ? `أظهر ${targetName}`
-        : `أخفِ ${targetName} للتسميع`;
+        : isReadingOnly
+          ? `أخفِ ${targetName} للمراجعة`
+          : `أخفِ ${targetName} للتسميع`;
     });
 
     document.getElementById("surahModeButton").addEventListener("click", () => {
@@ -1209,7 +1325,9 @@
 
       if (!SpeechRecognition) {
         document.getElementById("recitationResult").textContent =
-          "متصفحك ما يدعم التعرّف على الصوت. جرّب Chrome أو Edge على الكمبيوتر.";
+          "التعرّف على الكلام غير مدعوم في هذا المتصفح.";
+        document.getElementById("recitationDetails").textContent =
+          "بديلًا عن الميكروفون: افتح «القراءة» وأخفِ الآية لتراجعها من الذاكرة يدويًا.";
         return null;
       }
 
@@ -1495,6 +1613,60 @@
 
     document.querySelectorAll("[data-home]").forEach(button => {
       button.addEventListener("click", () => showAppView("homeView"));
+    });
+
+    document.getElementById("retryLoadButton").addEventListener("click", loadQuran);
+    document.getElementById("homeRetryLoadButton").addEventListener("click", loadQuran);
+
+    window.addEventListener("offline", () => {
+      if (isQuranLoaded) {
+        setQuranLoadStatus("انقطع الإنترنت. الآيات المحمّلة ما زالت متاحة، لكن يلزم الاتصال لإعادة تحميلها.");
+      } else {
+        setQuranLoadStatus("لا يوجد اتصال بالإنترنت. اتصل بالشبكة ثم اضغط «أعد محاولة التحميل».", true, true);
+      }
+    });
+
+    window.addEventListener("online", () => {
+      if (isQuranLoaded) {
+        setQuranLoadStatus("عاد الاتصال بالإنترنت. نص المصحف المحمّل متاح.");
+      } else {
+        setQuranLoadStatus("عاد الاتصال بالإنترنت. اضغط «أعد محاولة التحميل» للمتابعة.", false, true);
+      }
+    });
+
+    document.getElementById("copyReportButton").addEventListener("click", async () => {
+      const description = document.getElementById("reportDescription").value.trim();
+      const reportStatus = document.getElementById("reportStatus");
+
+      if (!description) {
+        reportStatus.textContent = "اكتب وصف الخطأ أولًا.";
+        document.getElementById("reportDescription").focus();
+        return;
+      }
+
+      const report = [
+        "بلاغ عن خطأ في مُتقِن",
+        `الرابط: ${location.href}`,
+        `المتصفح: ${navigator.userAgent}`,
+        `الاتصال: ${navigator.onLine ? "متصل" : "غير متصل"}`,
+        `الوصف: ${description}`
+      ].join("\n");
+      const reportOutput = document.getElementById("reportOutput");
+      reportOutput.value = report;
+      reportOutput.hidden = false;
+      document.getElementById("reportOutputLabel").hidden = false;
+
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.writeText) {
+          throw new Error("النسخ غير متاح في هذا السياق.");
+        }
+
+        await navigator.clipboard.writeText(report);
+        reportStatus.textContent = "تم نسخ البلاغ. أرسله إلى مطوّر الموقع.";
+      } catch (error) {
+        reportStatus.textContent =
+          "تعذر النسخ التلقائي. نص البلاغ جاهز في الحقل أدناه؛ حدّده وانسخه وأرسله إلى مطوّر الموقع.";
+      }
     });
 
     loadSavedData();
