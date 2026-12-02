@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مُتقِن | تسميع جزء عمّ</title>
+  <title>مُتقِن | تسميع القرآن الكريم</title>
 
   <style>
     :root {
@@ -45,6 +45,10 @@
     .container {
       width: min(1050px, 92%);
       margin: auto;
+    }
+
+    .app-view[hidden] {
+      display: none;
     }
 
     header {
@@ -214,6 +218,27 @@
       user-select: none;
     }
 
+    .verse-text.surah-text {
+      text-align: right;
+      padding: 28px;
+    }
+
+    .surah-ayah {
+      display: inline;
+    }
+
+    .ayah-marker {
+      color: var(--green);
+      font-size: .75em;
+      white-space: nowrap;
+    }
+
+    .passage-surah-title {
+      display: block;
+      color: var(--green-dark);
+      font-weight: bold;
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -235,6 +260,78 @@
       min-height: 30px;
       color: var(--green-dark);
       overflow-wrap: anywhere;
+    }
+
+    .recitation-details {
+      padding: 10px 12px;
+      background: white;
+      border-radius: 10px;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .recitation-details:empty {
+      display: none;
+    }
+
+    .home-menu {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .saved-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .view-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .view-heading h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .menu-card {
+      min-height: 100px;
+      white-space: normal;
+      font-size: 18px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .saved-target {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .saved-remove {
+      padding: 8px 10px;
+    }
+
+    .save-controls {
+      margin-top: 12px;
+    }
+
+    @media (max-width: 700px) {
+      .home-menu {
+        grid-template-columns: 1fr;
+      }
     }
 
     .warning {
@@ -307,86 +404,165 @@
   <div class="container">
     <header>
       <div class="brand"><span>✦</span> مُتقِن</div>
-      <div>رفيق مراجعة جزء عمّ</div>
+      <div>رفيق مراجعة القرآن الكريم</div>
     </header>
 
     <main>
-      <section class="hero">
-        <small>اقرأ، راجع، وسمّع</small>
-        <h1>خطوة بخطوة نحو تسميع أفضل</h1>
-        <p>
-          ابحث عن سورة أو آية أو صفحة، أخفِ الآية وسمّعها،
-          ثم استخدم المايكروفون للمقارنة المبدئية.
-        </p>
+      <section class="app-view" id="homeView">
+        <section class="hero">
+          <small>اقرأ، راجع، وسمّع</small>
+          <h1>أهلًا بك في مُتقِن</h1>
+          <p>اختر من أين تبدأ، وتابع حفظ القرآن خطوة بخطوة.</p>
+        </section>
+
+        <section class="panel">
+          <h2>ماذا تريد أن تفعل؟</h2>
+          <div class="home-menu">
+            <button class="btn menu-card" id="startRecitationButton">ابدأ التسميع</button>
+            <button class="btn btn-light menu-card" id="startReadingButton">القراءة</button>
+            <button class="btn btn-light menu-card" id="openFavoritesButton">المفضلة</button>
+            <button class="btn btn-light menu-card" id="openCompletedButton">المحفوظات</button>
+          </div>
+          <button class="btn btn-light" id="homeResumeButton" hidden disabled>تابع من آخر موضع</button>
+        </section>
       </section>
 
-      <section class="panel">
-        <h2>ابحث عن آية</h2>
+      <section class="app-view" id="recitationView" hidden>
+        <div class="view-heading">
+          <h1 id="readerViewTitle">التسميع</h1>
+          <button class="btn btn-light" id="switchToRecitationButton" hidden>ابدأ التسميع لهذا الموضع</button>
+          <button class="btn btn-light" data-home>القائمة الرئيسية</button>
+        </div>
 
-        <div class="search-grid">
-          <div class="search-box">
-            <label for="surahSelect">حسب السورة ورقم الآية</label>
-            <div class="row">
-              <select id="surahSelect" disabled>
-                <option>جاري تحميل السور...</option>
-              </select>
-              <input id="ayahInput" type="number" min="1" placeholder="رقم الآية">
-              <button class="btn" id="findAyahButton" disabled>ابحث</button>
+        <section class="panel">
+          <h2 id="selectionHeading">اختر ما تريد تسميعه</h2>
+
+          <div class="search-grid">
+            <div class="search-box">
+              <label for="surahSelect">حسب السورة ورقم الآية</label>
+              <div class="row">
+                <select id="surahSelect" disabled>
+                  <option>جاري تحميل السور...</option>
+                </select>
+                <input id="ayahInput" type="number" min="1" placeholder="رقم الآية">
+                <button class="btn" id="findAyahButton" disabled>ابحث</button>
+              </div>
+            </div>
+
+            <div class="search-box">
+              <label for="pageInput">حسب رقم الصفحة</label>
+              <div class="row">
+                <input id="pageInput" type="number" min="1" placeholder="مثال: 582">
+                <button class="btn" id="findPageButton" disabled>اعرض الصفحة</button>
+              </div>
+            </div>
+
+            <div class="search-box">
+              <label for="juzInput">حسب رقم الجزء (1–30)</label>
+              <div class="row">
+                <input id="juzInput" type="number" min="1" max="30" placeholder="رقم الجزء">
+                <button class="btn" id="findJuzButton" disabled>اعرض الجزء</button>
+              </div>
+            </div>
+
+            <div class="search-box">
+              <label for="rangeFromInput">من الآية إلى الآية في السورة المختارة</label>
+              <div class="row">
+                <input id="rangeFromInput" type="number" min="1" placeholder="من الآية">
+                <input id="rangeToInput" type="number" min="1" placeholder="إلى الآية">
+                <button class="btn" id="findRangeButton" disabled>اعرض المقطع</button>
+              </div>
+            </div>
+
+            <div class="search-box">
+              <label for="textSearch">بحث بكلمة من الآية</label>
+              <div class="row">
+                <input id="textSearch" type="search" placeholder="اكتب كلمة للبحث">
+                <button class="btn" id="findTextButton" disabled>ابحث بالكلمة</button>
+              </div>
             </div>
           </div>
 
-          <div class="search-box">
-            <label for="pageInput">حسب رقم الصفحة</label>
-            <div class="row">
-              <input id="pageInput" type="number" min="1" placeholder="مثال: 582">
-              <button class="btn" id="findPageButton" disabled>اعرض الصفحة</button>
-            </div>
+          <div class="status" id="statusMessage">جاري تحميل آيات القرآن الكريم من المصدر...</div>
+        </section>
+
+        <section class="panel">
+          <div class="verse-header">
+            <h2 id="verseTitle">الآية المختارة</h2>
+            <div class="verse-meta" id="verseMeta">حمّل الآيات أولًا</div>
           </div>
 
-          <div class="search-box">
-            <label for="textSearch">بحث بكلمة من الآية</label>
-            <div class="row">
-              <input id="textSearch" type="search" placeholder="اكتب كلمة للبحث">
-              <button class="btn" id="findTextButton" disabled>ابحث بالكلمة</button>
-            </div>
+          <div class="verse-text" id="verseText">...</div>
+
+          <div class="controls">
+            <button class="btn btn-light" id="surahModeButton" disabled>اعرض السورة كاملة</button>
+            <button class="btn btn-light" id="hideButton" disabled>أخفِ الآية للتسميع</button>
+            <button class="btn btn-light" id="previousButton" disabled>← السابقة</button>
+            <button class="btn btn-light" id="nextButton" disabled>التالية →</button>
+            <button class="btn" id="micButton" disabled>🎙️ ابدأ التسميع</button>
           </div>
-        </div>
 
-        <div class="status" id="statusMessage">جاري تحميل آيات جزء عمّ من المصدر...</div>
+          <div class="recitation-box" id="recitationFeedback">
+            <strong>نتيجة المقارنة المبدئية</strong>
+            <p id="recitationResult" aria-live="polite">بعد التسميع، راح تظهر هنا الكلمات التي تعرّف عليها المتصفح.</p>
+            <p class="transcript" id="transcriptText"></p>
+            <p class="recitation-details" id="recitationDetails" aria-live="polite"></p>
+          </div>
+
+          <p class="warning" id="recitationWarning">
+            تنبيه: المقارنة تعتمد على التعرّف الصوتي وقد يخطئ في سماع بعض الكلمات؛
+            هي للمراجعة فقط ولا تحكم على التجويد أو صحة التلاوة.
+          </p>
+
+          <div class="save-controls" id="saveControls">
+            <label for="saveScope">حفظ أو تمييز</label>
+            <select id="saveScope" disabled>
+              <option value="ayah">الآية المختارة</option>
+              <option value="surah">السورة كاملة</option>
+              <option value="page">الصفحة التي تحتوي الآية</option>
+            </select>
+            <div class="controls">
+              <button class="btn btn-light" id="favoriteButton" disabled>أضف للمفضلة</button>
+              <button class="btn btn-light" id="completeButton" disabled>علّمها كمحفوظة</button>
+              <button class="btn btn-light" id="bookmarkButton" disabled>احفظ موضع التوقف</button>
+            </div>
+            <p class="status" id="storageStatus" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2 id="resultsTitle">نتائج البحث</h2>
+          <div class="results-list" id="resultsList">
+            <div class="status">استخدم أحد حقول البحث حتى تظهر النتائج هنا.</div>
+          </div>
+        </section>
       </section>
 
-      <section class="panel">
-        <div class="verse-header">
-          <h2>الآية المختارة</h2>
-          <div class="verse-meta" id="verseMeta">حمّل الآيات أولًا</div>
+      <section class="app-view" id="favoritesView" hidden>
+        <div class="view-heading">
+          <h1>المفضلة</h1>
+          <button class="btn btn-light" data-home>القائمة الرئيسية</button>
         </div>
-
-        <div class="verse-text" id="verseText">...</div>
-
-        <div class="controls">
-          <button class="btn btn-light" id="hideButton" disabled>أخفِ الآية للتسميع</button>
-          <button class="btn btn-light" id="previousButton" disabled>← السابقة</button>
-          <button class="btn btn-light" id="nextButton" disabled>التالية →</button>
-          <button class="btn" id="micButton" disabled>🎙️ ابدأ التسميع</button>
-        </div>
-
-        <div class="recitation-box">
-          <strong>نتيجة المقارنة المبدئية</strong>
-          <p id="recitationResult">بعد التسميع، راح تظهر هنا الكلمات التي تعرّف عليها المتصفح.</p>
-          <p class="transcript" id="transcriptText"></p>
-        </div>
-
-        <p class="warning">
-          تنبيه: المقارنة تعتمد على التعرّف الصوتي وقد يخطئ في سماع بعض الكلمات؛
-          هي للمراجعة فقط ولا تحكم على التجويد أو صحة التلاوة.
-        </p>
+        <section class="panel">
+          <p class="status">المواضع التي أضفتها إلى قائمتك الخاصة.</p>
+          <div class="saved-list" id="favoritesList"></div>
+        </section>
       </section>
 
-      <section class="panel">
-        <h2 id="resultsTitle">نتائج البحث</h2>
-        <div class="results-list" id="resultsList">
-          <div class="status">استخدم أحد حقول البحث حتى تظهر النتائج هنا.</div>
+      <section class="app-view" id="completedView" hidden>
+        <div class="view-heading">
+          <h1>المحفوظات</h1>
+          <button class="btn btn-light" data-home>القائمة الرئيسية</button>
         </div>
+        <section class="panel">
+          <h2>المواضع المكتملة</h2>
+          <div class="saved-list" id="completedList"></div>
+        </section>
+        <section class="panel">
+          <h2>موضع التوقف</h2>
+          <p class="status" id="positionStatus" aria-live="polite">ما حفظت موضع توقف بعد.</p>
+          <button class="btn" id="resumeButton" disabled>استأنف من آخر موضع</button>
+        </section>
       </section>
     </main>
 
@@ -398,33 +574,288 @@
   </div>
 
   <script>
-    const API_URL = "https://api.alquran.cloud/v1/juz/30/quran-uthmani";
+    const API_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
 
     let ayahs = [];
     let currentAyah = null;
+    let currentPassageAyahs = [];
+    let currentSelectionType = "ayah";
     let recognition = null;
     let isListening = false;
+    let isReadingOnly = false;
+    let recognizedTranscript = "";
+    let lastSpeechResultIndex = 0;
+    let speechErrorOccurred = false;
 
     const statusMessage = document.getElementById("statusMessage");
     const surahSelect = document.getElementById("surahSelect");
     const ayahInput = document.getElementById("ayahInput");
     const pageInput = document.getElementById("pageInput");
+    const juzInput = document.getElementById("juzInput");
+    const rangeFromInput = document.getElementById("rangeFromInput");
+    const rangeToInput = document.getElementById("rangeToInput");
     const textSearch = document.getElementById("textSearch");
     const resultsList = document.getElementById("resultsList");
+    const saveScope = document.getElementById("saveScope");
+    const favoritesList = document.getElementById("favoritesList");
+    const completedList = document.getElementById("completedList");
+    let favorites = [];
+    let completedTargets = [];
+    let lastPosition = null;
 
     const buttonsToEnable = [
       "findAyahButton",
       "findPageButton",
+      "findJuzButton",
+      "findRangeButton",
       "findTextButton",
+      "surahModeButton",
       "hideButton",
       "previousButton",
       "nextButton",
-      "micButton"
+      "micButton",
+      "saveScope",
+      "favoriteButton",
+      "completeButton",
+      "bookmarkButton"
     ];
 
     function setStatus(message, isError = false) {
       statusMessage.textContent = message;
       statusMessage.className = isError ? "status error" : "status";
+    }
+
+    function stopListening() {
+      if (!isListening || !recognition) return;
+      isListening = false;
+      try {
+        recognition.stop();
+      } catch (error) {
+        document.getElementById("recitationResult").textContent =
+          "توقف الاستماع. يمكنك المتابعة بالقراءة أو بدء التسميع من جديد.";
+      }
+    }
+
+    function showAppView(viewId) {
+      if (viewId !== "recitationView") stopListening();
+      document.querySelectorAll(".app-view").forEach(view => {
+        view.hidden = view.id !== viewId;
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setReaderMode(readingOnly) {
+      stopListening();
+      isReadingOnly = readingOnly;
+      document.getElementById("readerViewTitle").textContent =
+        readingOnly ? "القراءة" : "التسميع";
+      document.getElementById("selectionHeading").textContent =
+        readingOnly ? "اختر ما تريد قراءته" : "اختر ما تريد تسميعه";
+      document.getElementById("switchToRecitationButton").hidden = !readingOnly;
+      document.getElementById("micButton").hidden = readingOnly;
+      document.getElementById("hideButton").hidden = readingOnly;
+      document.getElementById("recitationFeedback").hidden = readingOnly;
+      document.getElementById("recitationWarning").hidden = readingOnly;
+      document.getElementById("saveControls").hidden = readingOnly;
+      showAppView("recitationView");
+    }
+
+    function setStorageStatus(message, isError = false) {
+      const storageStatus = document.getElementById("storageStatus");
+      storageStatus.textContent = message;
+      storageStatus.className = isError ? "status error" : "status";
+    }
+
+    function readStoredValue(key, fallback) {
+      try {
+        const stored = localStorage.getItem(key);
+        return stored ? JSON.parse(stored) : fallback;
+      } catch (error) {
+        setStorageStatus("تعذرت قراءة بيانات الحفظ من هذا المتصفح.", true);
+        return fallback;
+      }
+    }
+
+    function writeStoredValue(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        setStorageStatus("تم حفظ التغييرات على هذا الجهاز.");
+        return true;
+      } catch (error) {
+        setStorageStatus("تعذر حفظ التغييرات. تحقق من إعدادات التخزين في المتصفح.", true);
+        return false;
+      }
+    }
+
+    function loadSavedData() {
+      const storedFavorites = readStoredValue("mutqinFavorites", []);
+      const storedCompleted = readStoredValue("mutqinCompleted", []);
+      const storedPosition = readStoredValue("mutqinLastPosition", null);
+
+      favorites = Array.isArray(storedFavorites) ? storedFavorites.filter(isValidTarget) : [];
+      completedTargets = Array.isArray(storedCompleted) ? storedCompleted.filter(isValidTarget) : [];
+      lastPosition = isValidTarget(storedPosition)
+        ? storedPosition
+        : null;
+
+      renderSavedLists();
+      updatePositionStatus();
+    }
+
+    function isValidTarget(target) {
+      if (!target || !["ayah", "surah", "page"].includes(target.scope) || typeof target.id !== "string") {
+        return false;
+      }
+
+      if (target.scope === "page") return Number.isInteger(target.page);
+
+      return Number.isInteger(target.surahNumber) &&
+        typeof target.surahName === "string" &&
+        (target.scope === "surah" || Number.isInteger(target.ayahNumber));
+    }
+
+    function createTarget(scope) {
+      if (!currentAyah) return null;
+
+      const target = {
+        scope,
+        surahNumber: currentAyah.surah.number,
+        surahName: currentAyah.surah.name,
+        page: currentAyah.page
+      };
+
+      if (scope === "ayah") {
+        target.ayahNumber = currentAyah.numberInSurah;
+        target.id = `ayah:${target.surahNumber}:${target.ayahNumber}`;
+      } else if (scope === "surah") {
+        target.id = `surah:${target.surahNumber}`;
+      } else {
+        target.id = `page:${target.page}`;
+      }
+
+      return target;
+    }
+
+    function getTargetLabel(target) {
+      if (target.scope === "surah") return `${target.surahName} — السورة كاملة`;
+      if (target.scope === "page") return `الصفحة ${target.page}`;
+      return `${target.surahName} — الآية ${target.ayahNumber}`;
+    }
+
+    function findTargetAyah(target) {
+      if (target.scope === "ayah") {
+        return ayahs.find(ayah =>
+          ayah.surah.number === target.surahNumber &&
+          ayah.numberInSurah === target.ayahNumber
+        );
+      }
+
+      if (target.scope === "surah") {
+        return ayahs.find(ayah =>
+          ayah.surah.number === target.surahNumber &&
+          ayah.numberInSurah === 1
+        );
+      }
+
+      return ayahs.find(ayah => ayah.page === target.page);
+    }
+
+    function openSavedTarget(target) {
+      const ayah = findTargetAyah(target);
+      if (!ayah) {
+        setStorageStatus("تعذر فتح هذا الموضع؛ قد تكون بياناته غير صالحة.", true);
+        return;
+      }
+
+      const targetAyahs = target.scope === "surah"
+        ? ayahs.filter(item => item.surah.number === target.surahNumber)
+        : target.scope === "page"
+          ? ayahs.filter(item => item.page === target.page)
+          : [ayah];
+      setReaderMode(true);
+      showVerse(ayah, target.scope, targetAyahs);
+      setStatus(`تم فتح ${getTargetLabel(target)}.`);
+    }
+
+    function renderSavedList(container, items, listType) {
+      container.replaceChildren();
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "status";
+        empty.textContent = listType === "favorite"
+          ? "ما أضفت مواضع للمفضلة بعد."
+          : "ما علّمت مواضع كمحفوظة بعد.";
+        container.appendChild(empty);
+        return;
+      }
+
+      items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "saved-item";
+
+        const openButton = document.createElement("button");
+        openButton.className = "btn btn-light saved-target";
+        openButton.textContent = getTargetLabel(item);
+        openButton.addEventListener("click", () => openSavedTarget(item));
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "btn btn-light saved-remove";
+        removeButton.textContent = listType === "favorite" ? "إزالة" : "إلغاء";
+        removeButton.setAttribute("aria-label", `${removeButton.textContent} ${getTargetLabel(item)}`);
+        removeButton.addEventListener("click", () => {
+          if (listType === "favorite") {
+            favorites = favorites.filter(saved => saved.id !== item.id);
+            writeStoredValue("mutqinFavorites", favorites);
+          } else {
+            completedTargets = completedTargets.filter(saved => saved.id !== item.id);
+            writeStoredValue("mutqinCompleted", completedTargets);
+          }
+          renderSavedLists();
+          updateSavedButtons();
+        });
+
+        row.append(openButton, removeButton);
+        container.appendChild(row);
+      });
+    }
+
+    function renderSavedLists() {
+      renderSavedList(favoritesList, favorites, "favorite");
+      renderSavedList(completedList, completedTargets, "completed");
+    }
+
+    function updateSavedButtons() {
+      if (!currentAyah) return;
+
+      const target = createTarget(saveScope.value);
+      document.getElementById("favoriteButton").textContent =
+        favorites.some(item => item.id === target.id)
+          ? "إزالة من المفضلة"
+          : "أضف للمفضلة";
+      document.getElementById("completeButton").textContent =
+        completedTargets.some(item => item.id === target.id)
+          ? "إلغاء علامة الحفظ"
+          : "علّمها كمحفوظة";
+    }
+
+    function updatePositionStatus() {
+      const positionStatus = document.getElementById("positionStatus");
+      const resumeButton = document.getElementById("resumeButton");
+      const homeResumeButton = document.getElementById("homeResumeButton");
+
+      if (!lastPosition) {
+        positionStatus.textContent = "ما حفظت موضع توقف بعد.";
+        resumeButton.disabled = true;
+        homeResumeButton.disabled = true;
+        homeResumeButton.hidden = true;
+        return;
+      }
+
+      positionStatus.textContent = `آخر موضع حفظته: ${getTargetLabel(lastPosition)}.`;
+      resumeButton.disabled = ayahs.length === 0;
+      homeResumeButton.disabled = ayahs.length === 0;
+      homeResumeButton.hidden = false;
     }
 
     async function loadQuran() {
@@ -437,11 +868,19 @@
 
         const result = await response.json();
 
-        if (result.code !== 200 || !result.data || !result.data.ayahs) {
+        if (result.code !== 200 || !result.data || !Array.isArray(result.data.surahs)) {
           throw new Error("وصل رد غير متوقع من مصدر الآيات.");
         }
 
-        ayahs = result.data.ayahs;
+        ayahs = result.data.surahs.flatMap(surah =>
+          surah.ayahs.map(ayah => ({
+            ...ayah,
+            surah: {
+              number: surah.number,
+              name: surah.name
+            }
+          }))
+        );
 
         fillSurahMenu();
 
@@ -449,7 +888,7 @@
           document.getElementById(id).disabled = false;
         });
 
-        setStatus(`تم تحميل ${ayahs.length} آية من جزء عمّ.`);
+        setStatus(`تم تحميل المصحف كاملًا: ${ayahs.length} آية في ${result.data.surahs.length} سورة.`);
         showVerse(ayahs[0]);
         showResults([], "نتائج البحث");
       } catch (error) {
@@ -483,34 +922,104 @@
       surahSelect.disabled = false;
     }
 
-    function showVerse(ayah) {
+    function showVerse(ayah, selectionType = "ayah", passageAyahs = [ayah]) {
       if (!ayah) return;
 
       currentAyah = ayah;
+      currentSelectionType = selectionType;
+      currentPassageAyahs = passageAyahs;
 
-      document.getElementById("verseText").textContent = ayah.text;
-      document.getElementById("verseText").classList.remove("hidden-verse");
+      const verseText = document.getElementById("verseText");
+      verseText.classList.remove("hidden-verse");
+      verseText.classList.toggle("surah-text", selectionType !== "ayah");
+      const titles = {
+        ayah: "الآية المختارة",
+        surah: "السورة المختارة",
+        juz: "الجزء المختار",
+        range: "المقطع المختار",
+        page: "الصفحة المختارة"
+      };
+      document.getElementById("verseTitle").textContent = titles[selectionType];
 
-      document.getElementById("verseMeta").textContent =
-        `${ayah.surah.name} — الآية ${ayah.numberInSurah} — الصفحة ${ayah.page}`;
+      if (selectionType !== "ayah") {
+        verseText.replaceChildren();
+
+        currentPassageAyahs.forEach((passageAyah, index) => {
+          const startsSurah = index === 0 ||
+            currentPassageAyahs[index - 1].surah.number !== passageAyah.surah.number;
+          const addSurahHeading = startsSurah &&
+            (selectionType === "juz" || selectionType === "page");
+
+          if (addSurahHeading) {
+            const heading = document.createElement("span");
+            heading.className = "passage-surah-title";
+            heading.textContent = passageAyah.surah.name;
+            verseText.appendChild(heading);
+          } else if (index > 0) {
+            verseText.appendChild(document.createTextNode(" "));
+          }
+
+          const text = document.createElement("span");
+          text.className = "surah-ayah";
+          text.textContent = passageAyah.text;
+          verseText.appendChild(text);
+
+          const marker = document.createElement("span");
+          marker.className = "ayah-marker";
+          marker.textContent = ` ۝${passageAyah.numberInSurah} `;
+          verseText.appendChild(marker);
+        });
+      } else {
+        verseText.textContent = ayah.text;
+      }
+
+      const firstPassageAyah = currentPassageAyahs[0];
+      const lastPassageAyah = currentPassageAyahs[currentPassageAyahs.length - 1];
+      let verseMeta = `${ayah.surah.name} — الآية ${ayah.numberInSurah} — الصفحة ${ayah.page}`;
+      if (selectionType === "surah") {
+        verseMeta = `${ayah.surah.name} — ${currentPassageAyahs.length} آية`;
+      } else if (selectionType === "juz") {
+        verseMeta = `الجزء ${ayah.juz} — ${currentPassageAyahs.length} آية`;
+      } else if (selectionType === "range") {
+        verseMeta = `${ayah.surah.name} — من الآية ${firstPassageAyah.numberInSurah} إلى ${lastPassageAyah.numberInSurah}`;
+      } else if (selectionType === "page") {
+        verseMeta = `الصفحة ${ayah.page} — ${currentPassageAyahs.length} آية`;
+      }
+      document.getElementById("verseMeta").textContent = verseMeta;
 
       surahSelect.value = ayah.surah.number;
       ayahInput.value = ayah.numberInSurah;
 
-      document.getElementById("hideButton").textContent = "أخفِ الآية للتسميع";
+      document.getElementById("surahModeButton").textContent =
+        selectionType === "surah" ? "اعرض آية واحدة" : "اعرض السورة كاملة";
+      document.getElementById("hideButton").textContent =
+        selectionType === "ayah" ? "أخفِ الآية للتسميع" : "أخفِ المقطع للتسميع";
+      const currentIndex = ayahs.findIndex(item => item.number === ayah.number);
+      document.getElementById("previousButton").disabled =
+        selectionType !== "ayah" || currentIndex <= 0;
+      document.getElementById("nextButton").disabled =
+        selectionType !== "ayah" || currentIndex === -1 || currentIndex >= ayahs.length - 1;
+      saveScope.value = selectionType === "surah"
+        ? "surah"
+        : selectionType === "page"
+          ? "page"
+          : "ayah";
+      updateSavedButtons();
+      updatePositionStatus();
       document.getElementById("recitationResult").textContent =
         "بعد التسميع، راح تظهر هنا نتيجة المقارنة المبدئية.";
       document.getElementById("transcriptText").textContent = "";
+      document.getElementById("recitationDetails").textContent = "";
     }
 
-    function showResults(items, title) {
+    function showResults(items, title, emptyMessage = "ماكو نتائج مطابقة.") {
       document.getElementById("resultsTitle").textContent = title;
       resultsList.innerHTML = "";
 
       if (items.length === 0) {
         const message = document.createElement("div");
         message.className = "status";
-        message.textContent = "ماكو نتائج مطابقة.";
+        message.textContent = emptyMessage;
         resultsList.appendChild(message);
         return;
       }
@@ -570,7 +1079,7 @@
       );
 
       if (!verseNumber || !found) {
-        setStatus("ما لقينا هالآية ضمن جزء عمّ. تأكد من رقم السورة والآية.", true);
+        setStatus("ما لقينا هالآية في المصحف. تأكد من رقم السورة والآية.", true);
         return;
       }
 
@@ -593,6 +1102,52 @@
       showResults(found, `آيات الصفحة ${pageNumber}`);
     });
 
+    document.getElementById("findJuzButton").addEventListener("click", () => {
+      const juzNumber = Number(juzInput.value);
+
+      if (!Number.isInteger(juzNumber) || juzNumber < 1 || juzNumber > 30) {
+        setStatus("اكتب رقم جزء من 1 إلى 30.", true);
+        return;
+      }
+
+      const found = ayahs.filter(ayah => ayah.juz === juzNumber);
+      if (!found.length) {
+        setStatus(`ما لقينا آيات للجزء ${juzNumber}.`, true);
+        return;
+      }
+
+      showVerse(found[0], "juz", found);
+      setStatus(`تم اختيار الجزء ${juzNumber} وفيه ${found.length} آية.`);
+      showResults([], `الجزء ${juzNumber}`, "تم عرض آيات الجزء كاملة في منطقة القراءة.");
+    });
+
+    document.getElementById("findRangeButton").addEventListener("click", () => {
+      const fromAyah = Number(rangeFromInput.value);
+      const toAyah = Number(rangeToInput.value);
+      const surahNumber = Number(surahSelect.value);
+      const surahAyahs = ayahs.filter(ayah => ayah.surah.number === surahNumber);
+
+      if (
+        !Number.isInteger(fromAyah) ||
+        !Number.isInteger(toAyah) ||
+        fromAyah < 1 ||
+        toAyah < fromAyah
+      ) {
+        setStatus("حدد نطاقًا صحيحًا: رقم البداية ثم رقم النهاية.", true);
+        return;
+      }
+
+      if (toAyah > surahAyahs.length) {
+        setStatus(`هذه السورة عدد آياتها ${surahAyahs.length} فقط.`, true);
+        return;
+      }
+
+      const found = surahAyahs.slice(fromAyah - 1, toAyah);
+      showVerse(found[0], "range", found);
+      setStatus(`تم اختيار الآيات من ${fromAyah} إلى ${toAyah}.`);
+      showResults([], "المقطع المختار", "تم عرض الآيات المحددة في منطقة القراءة.");
+    });
+
     document.getElementById("findTextButton").addEventListener("click", () => {
       const query = normalizeArabic(textSearch.value);
 
@@ -605,7 +1160,7 @@
         normalizeArabic(ayah.text).includes(query)
       );
 
-      setStatus(found.length ? `لقينا ${found.length} نتيجة.` : "ما لقينا الكلمة ضمن آيات جزء عمّ.");
+      setStatus(found.length ? `لقينا ${found.length} نتيجة.` : "ما لقينا الكلمة ضمن آيات المصحف.");
       showResults(found, `نتائج البحث عن: ${textSearch.value}`);
     });
 
@@ -613,10 +1168,23 @@
       const verse = document.getElementById("verseText");
       verse.classList.toggle("hidden-verse");
 
-      event.currentTarget.textContent =
-        verse.classList.contains("hidden-verse")
-          ? "أظهر الآية"
-          : "أخفِ الآية للتسميع";
+      const targetName = currentSelectionType === "ayah"
+        ? "الآية"
+        : currentSelectionType === "surah"
+          ? "السورة"
+          : "المقطع";
+      event.currentTarget.textContent = verse.classList.contains("hidden-verse")
+        ? `أظهر ${targetName}`
+        : `أخفِ ${targetName} للتسميع`;
+    });
+
+    document.getElementById("surahModeButton").addEventListener("click", () => {
+      if (currentSelectionType === "surah") {
+        showVerse(currentAyah);
+      } else {
+        const surahAyahs = ayahs.filter(ayah => ayah.surah.number === currentAyah.surah.number);
+        showVerse(currentAyah, "surah", surahAyahs);
+      }
     });
 
     document.getElementById("previousButton").addEventListener("click", () => {
@@ -647,67 +1215,195 @@
 
       const speech = new SpeechRecognition();
       speech.lang = "ar-SA";
-      speech.continuous = false;
+      speech.continuous = currentSelectionType !== "ayah";
       speech.interimResults = false;
       speech.maxAlternatives = 1;
 
       speech.onstart = () => {
         isListening = true;
+        speechErrorOccurred = false;
         document.getElementById("micButton").textContent = "🔴 جاري الاستماع...";
       };
 
       speech.onresult = event => {
-        const spokenText = event.results[0][0].transcript;
-        compareRecitation(spokenText);
+        const newTranscript = [];
+
+        for (let index = lastSpeechResultIndex; index < event.results.length; index++) {
+          if (event.results[index].isFinal) {
+            newTranscript.push(event.results[index][0].transcript);
+          }
+        }
+
+        lastSpeechResultIndex = event.results.length;
+        if (newTranscript.length) {
+          recognizedTranscript = [recognizedTranscript, ...newTranscript]
+            .filter(Boolean)
+            .join(" ");
+          compareRecitation(recognizedTranscript, false);
+        }
       };
 
       speech.onerror = event => {
+        isListening = false;
+        speechErrorOccurred = true;
+        const messages = {
+          "not-allowed": "لازم تسمح للموقع باستخدام المايكروفون.",
+          "service-not-allowed": "خدمة التعرّف الصوتي غير مسموحة في هذا المتصفح.",
+          "audio-capture": "ما لقينا مايكروفون. تأكد من توصيله ثم جرّب مرة ثانية.",
+          "no-speech": "ما التقطنا صوتًا. قرّب المايكروفون وتكلّم بوضوح.",
+          "network": "تعذّر الاتصال بخدمة التعرّف الصوتي. تحقق من الإنترنت."
+        };
         document.getElementById("recitationResult").textContent =
-          event.error === "not-allowed"
-            ? "لازم تسمح للموقع باستخدام المايكروفون."
-            : "ما قدرنا نلتقط الصوت. جرّب مرة ثانية وتأكد من المايكروفون.";
+          messages[event.error] || "ما قدرنا نلتقط الصوت. جرّب مرة ثانية وتأكد من المايكروفون.";
       };
 
       speech.onend = () => {
+        if (isListening && currentSelectionType !== "ayah") {
+          lastSpeechResultIndex = 0;
+          window.setTimeout(() => {
+            if (!isListening) return;
+
+            try {
+              speech.start();
+            } catch (error) {
+              isListening = false;
+              document.getElementById("micButton").textContent = "🎙️ ابدأ التسميع";
+              document.getElementById("recitationResult").textContent =
+                "توقف الاستماع. اضغط على المايكروفون للمتابعة.";
+            }
+          }, 300);
+          return;
+        }
+
         isListening = false;
         document.getElementById("micButton").textContent = "🎙️ ابدأ التسميع";
+        if (recognizedTranscript && !speechErrorOccurred) {
+          compareRecitation(recognizedTranscript, true);
+        } else if (!recognizedTranscript && !speechErrorOccurred) {
+          document.getElementById("recitationResult").textContent =
+            "انتهى الاستماع بدون نص متعرّف عليه. جرّب مرة ثانية وتأكد من المايكروفون.";
+        }
       };
 
       return speech;
     }
 
-    function compareRecitation(spokenText) {
-      const expectedWords = normalizeArabic(currentAyah.text)
+    function findWordIndex(words, target, start, end) {
+      const endIndex = Math.min(end, words.length);
+
+      for (let index = start; index < endIndex; index++) {
+        if (words[index] === target) return index;
+      }
+
+      return -1;
+    }
+
+    function alignRecitation(expectedWords, spokenWords, isFinal) {
+      const alignment = {
+        matched: 0,
+        missing: [],
+        additional: [],
+        substitutions: []
+      };
+      let expectedIndex = 0;
+      let spokenIndex = 0;
+      const lookAhead = 4;
+
+      while (expectedIndex < expectedWords.length && spokenIndex < spokenWords.length) {
+        if (expectedWords[expectedIndex] === spokenWords[spokenIndex]) {
+          alignment.matched++;
+          expectedIndex++;
+          spokenIndex++;
+          continue;
+        }
+
+        const nextExpectedInSpeech = findWordIndex(
+          spokenWords,
+          expectedWords[expectedIndex],
+          spokenIndex + 1,
+          spokenIndex + lookAhead + 1
+        );
+        const nextSpeechInExpected = findWordIndex(
+          expectedWords,
+          spokenWords[spokenIndex],
+          expectedIndex + 1,
+          expectedIndex + lookAhead + 1
+        );
+        const extraCount = nextExpectedInSpeech === -1
+          ? Infinity
+          : nextExpectedInSpeech - spokenIndex;
+        const missingCount = nextSpeechInExpected === -1
+          ? Infinity
+          : nextSpeechInExpected - expectedIndex;
+
+        if (extraCount < Infinity && extraCount <= missingCount) {
+          alignment.additional.push(...spokenWords.slice(spokenIndex, nextExpectedInSpeech));
+          spokenIndex = nextExpectedInSpeech;
+        } else if (missingCount < Infinity) {
+          alignment.missing.push(...expectedWords.slice(expectedIndex, nextSpeechInExpected));
+          expectedIndex = nextSpeechInExpected;
+        } else {
+          alignment.substitutions.push({
+            expected: expectedWords[expectedIndex],
+            spoken: spokenWords[spokenIndex]
+          });
+          expectedIndex++;
+          spokenIndex++;
+        }
+      }
+
+      if (isFinal) {
+        alignment.missing.push(...expectedWords.slice(expectedIndex));
+        alignment.additional.push(...spokenWords.slice(spokenIndex));
+      }
+
+      return alignment;
+    }
+
+    function compareRecitation(spokenText, isFinal) {
+      const expectedText = currentPassageAyahs.map(ayah => ayah.text).join(" ");
+      const expectedWords = normalizeArabic(expectedText)
         .split(" ")
         .filter(Boolean);
 
       const spokenWords = normalizeArabic(spokenText)
         .split(" ")
         .filter(Boolean);
-
-      let matched = 0;
-      let lastMatchedPosition = -1;
-
-      spokenWords.forEach(word => {
-        const nextPosition = expectedWords.findIndex(
-          (expected, index) => index > lastMatchedPosition && expected === word
-        );
-
-        if (nextPosition !== -1) {
-          matched++;
-          lastMatchedPosition = nextPosition;
-        }
-      });
+      const alignment = alignRecitation(expectedWords, spokenWords, isFinal);
 
       const percent = expectedWords.length
-        ? Math.round((matched / expectedWords.length) * 100)
+        ? Math.round((alignment.matched / expectedWords.length) * 100)
         : 0;
 
       document.getElementById("transcriptText").textContent =
         `النص الذي التقطه المتصفح: ${spokenText}`;
 
       document.getElementById("recitationResult").textContent =
-        `تطابق مبدئي للكلمات: ${percent}% (${matched} من ${expectedWords.length} كلمة تقريبًا). راجع الآية بنفسك.`;
+        `تطابق مبدئي: ${percent}% — ${alignment.matched} من ${expectedWords.length} كلمة. ` +
+        `ساقطة: ${alignment.missing.length}، بدائل محتملة: ${alignment.substitutions.length}، ` +
+        `كلمات إضافية: ${alignment.additional.length}. راجع ${currentSelectionType === "ayah" ? "الآية" : currentSelectionType === "surah" ? "السورة" : "المقطع"} بنفسك.`;
+
+      const details = [];
+      if (alignment.missing.length) {
+        details.push(`كلمات لم يلتقطها: ${alignment.missing.slice(0, 8).join("، ")}`);
+      }
+      if (alignment.substitutions.length) {
+        const examples = alignment.substitutions
+          .slice(0, 5)
+          .map(item => `${item.expected} ← ${item.spoken}`)
+          .join("، ");
+        details.push(`بدائل محتملة (المتوقع ← المسموع): ${examples}`);
+      }
+      if (alignment.additional.length) {
+        details.push(`كلمات زائدة أو التبس بها التعرّف: ${alignment.additional.slice(0, 8).join("، ")}`);
+      }
+      if (!details.length && isFinal) {
+        details.push("لم تظهر اختلافات حسب التعرّف الصوتي.");
+      } else if (!details.length) {
+        details.push("المقارنة تتحدث مع استمرار التلاوة.");
+      }
+
+      document.getElementById("recitationDetails").textContent = details.join("\n");
     }
 
     document.getElementById("micButton").addEventListener("click", () => {
@@ -719,10 +1415,16 @@
 
       try {
         if (isListening) {
+          isListening = false;
           recognition.stop();
         } else {
+          recognition.continuous = currentSelectionType !== "ayah";
+          recognizedTranscript = "";
+          lastSpeechResultIndex = 0;
+          speechErrorOccurred = false;
+          document.getElementById("recitationDetails").textContent = "";
           document.getElementById("recitationResult").textContent =
-            "اقرأ الآية بصوت واضح بعد ما يبدأ الاستماع.";
+            `اقرأ ${currentSelectionType === "ayah" ? "الآية" : currentSelectionType === "surah" ? "السورة كاملة" : "المقطع المحدد"} بصوت واضح بعد ما يبدأ الاستماع.`;
           recognition.start();
         }
       } catch (error) {
@@ -731,6 +1433,71 @@
       }
     });
 
+    saveScope.addEventListener("change", updateSavedButtons);
+
+    document.getElementById("favoriteButton").addEventListener("click", () => {
+      const target = createTarget(saveScope.value);
+      const existing = favorites.some(item => item.id === target.id);
+      favorites = existing
+        ? favorites.filter(item => item.id !== target.id)
+        : [...favorites, target];
+
+      writeStoredValue("mutqinFavorites", favorites);
+      renderSavedLists();
+      updateSavedButtons();
+    });
+
+    document.getElementById("completeButton").addEventListener("click", () => {
+      const target = createTarget(saveScope.value);
+      const existing = completedTargets.some(item => item.id === target.id);
+      completedTargets = existing
+        ? completedTargets.filter(item => item.id !== target.id)
+        : [...completedTargets, target];
+
+      writeStoredValue("mutqinCompleted", completedTargets);
+      renderSavedLists();
+      updateSavedButtons();
+    });
+
+    document.getElementById("bookmarkButton").addEventListener("click", () => {
+      lastPosition = createTarget(saveScope.value);
+      writeStoredValue("mutqinLastPosition", lastPosition);
+      updatePositionStatus();
+    });
+
+    document.getElementById("resumeButton").addEventListener("click", () => {
+      if (lastPosition) openSavedTarget(lastPosition);
+    });
+
+    document.getElementById("homeResumeButton").addEventListener("click", () => {
+      if (lastPosition) openSavedTarget(lastPosition);
+    });
+
+    document.getElementById("startRecitationButton").addEventListener("click", () => {
+      setReaderMode(false);
+    });
+
+    document.getElementById("startReadingButton").addEventListener("click", () => {
+      setReaderMode(true);
+    });
+
+    document.getElementById("switchToRecitationButton").addEventListener("click", () => {
+      setReaderMode(false);
+    });
+
+    document.getElementById("openFavoritesButton").addEventListener("click", () => {
+      showAppView("favoritesView");
+    });
+
+    document.getElementById("openCompletedButton").addEventListener("click", () => {
+      showAppView("completedView");
+    });
+
+    document.querySelectorAll("[data-home]").forEach(button => {
+      button.addEventListener("click", () => showAppView("homeView"));
+    });
+
+    loadSavedData();
     loadQuran();
   </script>
 </body>
